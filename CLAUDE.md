@@ -59,6 +59,11 @@ If a step would break this rule, don't do it. Tell the user and offer the local 
   portfolio: videos should feel like one family, not identical.
 - Only produce the number of videos the user asked for.
 
+## Before making anything: ask poster or video
+- **Always ask the user first whether they want a poster or a video** before creating anything, even
+  when the request seems obvious (e.g. they only share screenshots or say "make something out of this").
+  Ask once, wait for the answer, then build. Skip the question only if the user already said which one.
+
 ## Delivery (how finished work is sent to the user)
 - **Do not upload to Google Drive** unless the user asks.
 - **Videos:** send the `.mp4` directly in the chat (no zip). Include its thumbnail only if useful.
