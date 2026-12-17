@@ -1,4 +1,4 @@
-// Riz.co reminder reel: "Ruang Komen" (48 s, 9:16, soft-rise · sage-luxe). Original concept and wording:
+// Personal reminder reel (no branding): "Ruang Komen" (~63 s at 92 BPM, 9:16, soft-rise layout, midnight + amber). Original concept and wording:
 // judgy comments pop up, get deleted, and are replaced with what really counts. Quran 74:38 (Al-Muddaththir).
 // No voice: on-screen text on a 120 BPM grid (1 beat = 0.5 s). Music + SFX generated locally.
 import fs from "node:fs";
@@ -11,9 +11,9 @@ import { ROOT, run, escapeHtml as h, log } from "../../lib/util.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const kit = brandKit({ brandKit: "rizco" });
-const W = 1080, H = 1920, B = 0.5, BEATS = 96, TOTAL = BEATS * B;
+const BPM = 92, W = 1080, H = 1920, B = 60 / BPM, BEATS = 96, TOTAL = BEATS * B;
 const t = (b) => +(b * B).toFixed(3);
-const C = { a: "#f2efe6", b: "#c9d1bd", ink: "#1d231d", em: "#5e4a1c", gold: "#b9a46f", obg: "#2c352b", acc: "#c9b27a", mut: "#5d6150", card: "#fbfaf5", red: "#b8433a", olive: "#4b531e" };
+const C = { a: "#0f1a2c", b: "#16243b", ink: "#f3ead8", dark: "#14203a", em: "#e9b75c", gold: "#e9b75c", obg: "#0a1220", acc: "#e9b75c", mut: "#9aa6b8", card: "#f7f1e6", red: "#c4473d", olive: "#e9b75c" };
 
 // [giant decor word, comment, reframe (with *emphasis*)]
 const scenes = [
@@ -32,7 +32,7 @@ const words = (txt) => txt.split(" ").map((w) => { const m = w.match(/^\*(.+)$/)
 // rich: *a b c.* -> masked words, emphasised run
 const rich = (txt) => { let on = false; return txt.split(" ").map((w) => { let s = w; if (s.startsWith("*")) { on = true; s = s.slice(1); } let close = false; if (s.includes("*")) { close = true; s = s.replace("*", ""); } const html = `<span class="m"><span class="wi${on ? " e" : ""}">${h(s)}</span></span>`; if (close) on = false; return html; }).join(" "); };
 const rise = (sel, b, st = 0.07) => T(`tl.fromTo("${sel}", { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: ${st}, ease: "power3.out" }, ${t(b)});`);
-const logo = (v) => `<img class="logo" src="assets/logo-${v}.png" alt=""/>`;
+const logo = () => ""; // personal: no logo
 let el = "";
 const sec = (id, b0, beats, inner, cls = "") => { el += `<section id="${id}" class="clip scene ${cls}" data-start="${t(b0)}" data-duration="${t(beats)}" data-track-index="0">${inner}</section>\n`; };
 
@@ -78,8 +78,8 @@ T(`tl.fromTo("#oldw", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45,
 rise("#t3 .t3b .wi", 74.5); sfx(74.5, "chime", 0.35, 1.2); T(`tl.fromTo("#t3 .small", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, ${t(76.5)});`);
 
 // ---- end card 80–96
-sec("end", 80, 16, `<img class="elogo" src="assets/logo-light.png" alt="Riz.co"/><div class="wm">${h(kit.wordmark)}</div><div class="tg">${h(kit.tagline).replace(". ", ".<br>")}</div><div class="cta">Hantar pada kawan yang sedang berusaha</div>`, "endc");
-[["elogo", 80.5], ["wm", 81.5], ["tg", 82.5], ["cta", 85]].forEach(([c, b]) => T(`tl.fromTo("#end .${c}", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, ${t(b)});`));
+sec("end", 80, 16, `<div class="moon"></div><div class="wm">PERINGATAN UNTUK DIRI SENDIRI DULU</div><div class="tg">Teruskan langkah.<br>Doakan yang lain.</div><div class="cta">Hantar pada kawan yang sedang berusaha</div>`, "endc");
+[["moon", 80.5], ["wm", 81.5], ["tg", 82.5], ["cta", 85]].forEach(([c, b]) => T(`tl.fromTo("#end .${c}", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, ${t(b)});`));
 sfx(85, "chime", 0.3, 1.2);
 
 // iris transitions at section changes + progress
@@ -97,7 +97,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${C.a};font-fami
 #root{position:relative;width:100%;height:100%;overflow:hidden}
 .clip{position:absolute;inset:0}
 .scene{background:${C.a};overflow:hidden} .scene.alt{background:${C.b}}
-.frame{position:absolute;inset:34px;border:2px solid rgba(29,35,29,.2);border-radius:28px;pointer-events:none}
+.frame{position:absolute;inset:34px;border:2px solid rgba(233,183,92,.22);border-radius:28px;pointer-events:none}
 .logo{position:absolute;top:82px;left:50%;height:60px;transform:translateX(-50%);z-index:5}
 .m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
 .wi{display:inline-block}
@@ -106,34 +106,34 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${C.a};font-fami
 .big{position:absolute;left:84px;right:84px;top:400px;font-weight:800;font-size:112px;line-height:1.04;letter-spacing:-0.045em}
 #hk2{top:530px} .t1a{top:390px} .t1b{top:520px;font-size:84px}
 .big.sm{font-size:72px;line-height:1.1;letter-spacing:-0.035em} .t2b{top:640px}
-.typing{position:absolute;left:84px;top:900px;display:flex;align-items:center;gap:12px;background:${C.card};padding:22px 30px;border-radius:40px;box-shadow:0 14px 34px rgba(29,35,29,.12);opacity:0}
+.typing{color:${C.dark};position:absolute;left:84px;top:900px;display:flex;align-items:center;gap:12px;background:${C.card};padding:22px 30px;border-radius:40px;box-shadow:0 14px 34px rgba(29,35,29,.12);opacity:0}
 .typing i{width:18px;height:18px;border-radius:50%;background:${C.mut};display:block}
 .typing span{margin-left:10px;font-weight:500;font-size:30px;color:${C.mut}}
-.giant{position:absolute;left:40px;top:1380px;font-weight:800;font-size:250px;letter-spacing:-0.06em;color:transparent;-webkit-text-stroke:3px rgba(75,83,30,.2);white-space:nowrap}
+.giant{position:absolute;left:40px;top:1380px;font-weight:800;font-size:250px;letter-spacing:-0.06em;color:transparent;-webkit-text-stroke:3px rgba(233,183,92,.16);white-space:nowrap}
 .num{position:absolute;left:84px;top:300px;font-weight:800;font-size:26px;letter-spacing:.3em;color:${C.olive}}
-.card{position:absolute;left:84px;right:84px;top:400px;display:flex;gap:24px;background:${C.card};border-radius:30px;padding:34px 36px;box-shadow:0 24px 60px rgba(29,35,29,.16);opacity:0;transform-origin:50% 0}
-.av{flex:none;width:84px;height:84px;border-radius:50%;background:${C.obg};color:${C.acc};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:38px}
+.card{color:${C.dark};position:absolute;left:84px;right:84px;top:400px;display:flex;gap:24px;background:${C.card};border-radius:30px;padding:34px 36px;box-shadow:0 24px 60px rgba(29,35,29,.16);opacity:0;transform-origin:50% 0}
+.av{flex:none;width:84px;height:84px;border-radius:50%;background:${C.a};color:${C.acc};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:38px}
 .cb b{display:block;font-weight:800;font-size:30px} .cb p{font-weight:500;font-size:46px;line-height:1.2;margin-top:8px;letter-spacing:-0.015em} .meta{display:block;margin-top:14px;font-weight:500;font-size:24px;color:${C.mut}}
 .strike{position:absolute;left:30px;right:30px;top:50%;height:8px;margin-top:-4px;background:${C.red};border-radius:4px;transform:scaleX(0);transform-origin:0 50%}
 .del{position:absolute;right:30px;top:-26px;font-weight:800;font-size:28px;letter-spacing:.2em;color:${C.red};border:5px solid ${C.red};padding:6px 16px;border-radius:10px;background:${C.card};opacity:0}
 .re{position:absolute;left:84px;right:84px;top:820px;font-weight:800;font-size:104px;line-height:1.05;letter-spacing:-0.045em}
-.ayah{position:absolute;left:84px;right:84px;top:880px;background:${C.card};border-radius:30px;padding:44px 40px;display:flex;flex-direction:column;gap:20px;opacity:0}
+.ayah{color:${C.dark};position:absolute;left:84px;right:84px;top:880px;background:${C.card};border-radius:30px;padding:44px 40px;display:flex;flex-direction:column;gap:20px;opacity:0}
 .ayah .ar{font-family:Amiri,serif;font-weight:700;font-size:64px;direction:rtl;text-align:right;line-height:1.6}
-.ayah .tr{font-family:Serif,serif;font-style:italic;font-weight:600;font-size:46px;line-height:1.2;color:${C.em}}
-.ayah b{font-weight:800;font-size:24px;letter-spacing:.26em;color:${C.olive}}
+.ayah .tr{font-family:Serif,serif;font-style:italic;font-weight:600;font-size:46px;line-height:1.2;color:#7a5412}
+.ayah b{font-weight:800;font-size:24px;letter-spacing:.26em;color:#7a5412}
 .path{position:absolute;left:90px;top:1100px;width:900px;height:220px}
 .swap{position:absolute;left:84px;right:84px;top:420px;font-weight:800;font-size:96px;letter-spacing:-0.045em}
 .old{display:inline-block;opacity:0}
 .t3b{top:560px;font-size:128px}
 .small{position:absolute;left:84px;right:84px;top:900px;font-weight:500;font-size:44px;color:${C.mut};opacity:0}
-.endc{background:${C.obg};color:${C.a};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px;padding:0 80px}
-.elogo{height:180px;opacity:0}
-.endc .wm{font-weight:800;font-size:34px;letter-spacing:.5em;margin-right:-.5em;color:${C.acc};opacity:0}
+.endc{background:${C.obg};color:${C.ink};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px;padding:0 80px}
+.moon{width:150px;height:150px;border-radius:50%;box-shadow:-34px 14px 0 0 ${C.em};transform:translateX(17px);opacity:0;margin-bottom:20px}
+.endc .wm{font-weight:800;font-size:26px;letter-spacing:.3em;margin-right:-.3em;color:${C.acc};opacity:0}
 .endc .tg{font-family:Serif,serif;font-style:italic;font-weight:600;font-size:88px;line-height:1.08;opacity:0}
-.endc .cta{margin-top:24px;font-weight:800;font-size:36px;color:${C.ink};background:${C.acc};padding:24px 44px;border-radius:99px;opacity:0}
+.endc .cta{margin-top:24px;font-weight:800;font-size:36px;color:${C.dark};background:${C.acc};padding:24px 44px;border-radius:99px;opacity:0}
 .iris{display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none}
-.iris i{width:2500px;height:2500px;border-radius:50%;background:${C.acc};flex:none;transform:scale(0)}
-#progress-track{position:absolute;inset:auto 0 0 0;height:12px;background:rgba(29,35,29,.1);z-index:25}
+.iris i{width:2500px;height:2500px;border-radius:50%;background:#22355a;flex:none;transform:scale(0)}
+#progress-track{position:absolute;inset:auto 0 0 0;height:10px;background:rgba(255,255,255,.08);z-index:25}
 #progress{position:absolute;inset:0;background:${C.olive};transform-origin:left center;transform:scaleX(0)}`;
 
 const html = `<!doctype html><html lang="ms"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${W}, height=${H}"/>
@@ -152,7 +152,7 @@ ${fx.map(([s, f, v, d], i) => `<audio id="fx${i}" src="assets/${f}.wav" data-sta
   tl.seek(0);
 </script></body></html>`;
 
-if (!fs.existsSync(path.join(here, "beat/beat.wav"))) { fs.mkdirSync(path.join(here, "beat"), { recursive: true }); await run("python3", [path.join(ROOT, "tools/beatgen.py"), "--bpm", "120", "--bars", "25", "--mood", "soft", "--seed", "21", path.join(here, "beat")]); }
+if (!fs.existsSync(path.join(here, "beat/beat.wav"))) { fs.mkdirSync(path.join(here, "beat"), { recursive: true }); await run("python3", [path.join(ROOT, "tools/beatgen.py"), "--bpm", String(BPM), "--bars", "25", "--mood", "soft", "--seed", "21", path.join(here, "beat")]); }
 const sd = path.join(here, "sfx");
 if (!fs.existsSync(path.join(sd, "chime.wav"))) { fs.mkdirSync(sd, { recursive: true }); await run("python3", ["-I", "-c", `
 import sys, wave, numpy as np
@@ -177,7 +177,7 @@ fs.writeFileSync(path.join(bd, "meta.json"), JSON.stringify({ id: "rizco-ruang-k
 log(`total ${TOTAL}s, ${fx.length} sfx`);
 await hyperframes(["lint"], { cwd: bd });
 if (process.argv.includes("--skip-render")) process.exit(0);
-const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, "rizco-ruang-komen.mp4");
+const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, "ruang-komen-personal.mp4");
 fs.mkdirSync(out, { recursive: true });
 await render(bd, raw, { quality: "looks", fps: 30 });
 await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", mp4]);
