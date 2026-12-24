@@ -17,29 +17,16 @@ let el = "";
 
 // ---------- shots: [beat, beats, src]  src: pXX photo or clip name
 const shots = [
-  // the quiet days
-  [12, 4, "p00"], [16, 4, "p01"], [20, 4, "laptop"], [24, 4, "p05"],
-  // chasing dreams
-  [28, 4, "p04"], [32, 4, "p03"], [36, 4, "p02"],
-  // side by side
-  [40, 4, "p07"], [44, 4, "p06"],
-  // little cafés, silly laughs
-  [48, 4, "selfie1"], [52, 4, "p08"], [56, 4, "selfie2"],
-  // every journey
-  [60, 6, "p09"], [66, 4, "p10"],
-  // your birthday
-  [70, 6, "p11"],
-  // the long drives
-  [76, 6, "hands"], [82, 4, "drive"], [86, 4, "p16"], [90, 4, "p17"],
-  // dinners, laughs
-  [94, 4, "food"], [98, 4, "p15"], [102, 4, "p12"], [106, 4, "p14"], [110, 4, "wave"],
+  [6, 3, "p01"], [9, 3, "laptop"], [12, 3, "p02"], [15, 3, "p07"],
+  [18, 3, "selfie1"], [21, 3, "p09"], [24, 3, "p11"],
+  [27, 3, "hands"], [30, 3, "p17"], [33, 3, "p15"], [36, 3, "wave"],
   // letter (dim backgrounds)
-  [114, 14, "p07"], [128, 14, "p17"], [142, 14, "p16"], [156, 16, "p11"],
+  [39, 8, "p07"], [47, 8, "p17"], [55, 8, "p16"], [63, 8, "p11"],
 ];
-const END = 172, TOTAL = t(END);
+const END = 71, TOTAL = t(END);
 const size = (f) => execFileSync("python3", ["-c", `from PIL import Image;im=Image.open('${f}');print(im.size[0],im.size[1])`]).toString().trim().split(" ").map(Number);
 shots.forEach(([b, len, src], i) => {
-  const id = `s${i}`, clip = !src.startsWith("p"), track = i % 2, dim = b >= 114 ? " dim" : "";
+  const id = `s${i}`, clip = !src.startsWith("p"), track = i % 2, dim = b >= 39 ? " dim" : "";
   const start = Math.max(0, t(b) - X / 2), dur = len * B + X;
   let inner;
   if (clip) inner = `<video class="cov" src="assets/${src}.mp4" muted playsinline data-start="${start.toFixed(3)}" data-duration="${Math.min(dur, 5).toFixed(3)}" data-media-start="0" data-track-index="${10 + i}"></video>`;
@@ -54,50 +41,46 @@ shots.forEach(([b, len, src], i) => {
 // ---------- lines over the memories (track 2)
 const rich = (s) => { let on = false; return s.split(" ").map((w) => { let x = w; if (x.startsWith("*")) { on = true; x = x.slice(1); } let close = false; if (x.includes("*")) { close = true; x = x.replace("*", ""); } const out = `<span class="m"><span class="wi${on ? " e" : ""}">${h(x)}</span></span>`; if (close) on = false; return out; }).join(" "); };
 const lines = [
-  [12, 8, "The quiet days,"], [20, 8, "the ones I didn't know I'd *miss.*"],
-  [28, 12, "Watching you chase your *dreams.*"],
-  [40, 8, "Standing *side* by side."],
-  [48, 12, "Little cafés. Silly *laughs.*"],
-  [60, 10, "Every journey, I wanted it to be *with you.*"],
-  [70, 6, "Your birthday. Your *smile.*"],
-  [76, 10, "The long drives. Your hand in *mine.*"],
-  [86, 8, "Every road felt shorter *beside you.*"],
-  [94, 12, "Every meal tasted better with *you.*"],
-  [106, 8, "Thank you for every *memory.*"],
+  [6, 6, "The quiet days, the ones I didn't know I'd *miss.*"],
+  [12, 6, "Watching you chase your *dreams.*"],
+  [18, 6, "Every journey, I wanted it *with you.*"],
+  [24, 3, "Your *smile.*"],
+  [27, 6, "The long drives. Your hand in *mine.*"],
+  [33, 6, "Thank you for every *memory.*"],
 ];
 const addLine = (b, len, html, cls = "line") => {
   const id = `l${js.length}`;
   el += `<div id="${id}" class="clip ${cls}" data-start="${t(b)}" data-duration="${+(len * B).toFixed(3)}" data-track-index="3"><p>${html}</p></div>\n`;
-  T(`tl.fromTo("#${id} .wi", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, stagger: 0.14, ease: "power2.out" }, ${+(t(b) + 0.4).toFixed(3)});`);
+  T(`tl.fromTo("#${id} .wi", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, stagger: 0.09, ease: "power2.out" }, ${+(t(b) + 0.25).toFixed(3)});`);
   T(`tl.to("#${id} p", { opacity: 0, y: -12, duration: 0.7, ease: "sine.in" }, ${+(t(b + len) - 0.75).toFixed(3)});`);
 };
 lines.forEach(([b, len, s]) => addLine(b, len, rich(s)));
 
 // ---------- the letter (centered, slow), 114–172
 const letter = [
-  [114, 7, "Our journey, our life, our story…"], [121, 7, "it ends *here.*"],
-  [128, 7, "Go and live your *life.*"],
-  [135, 7, "I may not be by your side, but I will always *love you,*"],
-  [142, 7, "even though it hurts that the one beside you *won't be me.*"],
-  [149, 7, "Sometimes, loving someone deeply means *letting them go.*"],
-  [156, 8, "Don't worry about me. A part of me will always stay in *our story.*"],
-  [164, 8, "So live your life. 🤲🏻"],
+  [39, 4, "Our journey, our story… it ends *here.*"],
+  [43, 4, "Go and live your *life.*"],
+  [47, 4, "I may not be by your side, but I will always *love you,*"],
+  [51, 4, "even though it hurts that the one beside you *won't be me.*"],
+  [55, 4, "Sometimes, loving someone deeply means *letting them go.*"],
+  [59, 4, "Don't worry about me. A part of me will always stay in *our story.*"],
+  [63, 8, "So live your life. 🤲🏻"],
 ];
 letter.forEach(([b, len, s]) => addLine(b, len, rich(s), "letter"));
 
 // title 0–12
-el += `<div id="title" class="clip titlec" data-start="0" data-duration="${t(12)}" data-track-index="3"><div class="t1">Some moments</div><div class="t2"><em>stay forever.</em></div><svg class="hrt" viewBox="0 0 32 29"><path d="M16 28 C 6 20, 0 14, 0 8 A 8 8 0 0 1 16 4 A 8 8 0 0 1 32 8 C 32 14, 26 20, 16 28 Z" fill="${C.rose}"/></svg></div>\n`;
-T(`tl.fromTo("#title .t1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, 0.6); tl.fromTo("#title .t2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, ${t(3)});`);
-T(`tl.fromTo("#title .hrt", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.0, ease: "back.out(2)" }, ${t(6)}); tl.to("#title .hrt", { scale: 1.12, duration: 0.4, yoyo: true, repeat: 3, ease: "sine.inOut" }, ${t(7.5)}); tl.to("#title", { opacity: 0, duration: 1.0 }, ${(t(12) - 1.0).toFixed(3)});`);
+el += `<div id="title" class="clip titlec" data-start="0" data-duration="${t(6)}" data-track-index="3"><div class="t1">Some moments</div><div class="t2"><em>stay forever.</em></div><svg class="hrt" viewBox="0 0 32 29"><path d="M16 28 C 6 20, 0 14, 0 8 A 8 8 0 0 1 16 4 A 8 8 0 0 1 32 8 C 32 14, 26 20, 16 28 Z" fill="${C.rose}"/></svg></div>\n`;
+T(`tl.fromTo("#title .t1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, 0.6); tl.fromTo("#title .t2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2, ease: "power2.out" }, ${t(1.5)});`);
+T(`tl.fromTo("#title .hrt", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.0, ease: "back.out(2)" }, ${t(3)}); tl.to("#title .hrt", { scale: 1.12, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, ${t(4)}); tl.to("#title", { opacity: 0, duration: 0.8 }, ${(t(6) - 0.8).toFixed(3)});`);
 
 // final card 172–184: "Thank you, my princess & my love 🤍"
-const FIN = 12, FT = t(END + FIN);
+const FIN = 6, FT = t(END + FIN);
 el += `<div id="fin" class="clip titlec" data-start="${TOTAL}" data-duration="${(FT - TOTAL).toFixed(3)}" data-track-index="3"><div class="f1">Thank you,</div><div class="f2"><em>my princess</em></div><div class="f3">&amp; my love 🤍</div></div>\n`;
-T(`tl.fromTo("#fin .f1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.4 }, ${(TOTAL + 0.6).toFixed(3)}); tl.fromTo("#fin .f2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.6 }, ${t(END + 3)}); tl.fromTo("#fin .f3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.4 }, ${t(END + 6)});`);
-el += `<div id="fade" class="clip" data-start="${(FT - 2.2).toFixed(3)}" data-duration="2.2" data-track-index="6" style="background:#000"></div>\n`;
-T(`tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 2.2, ease: "none" }, ${(FT - 2.2).toFixed(3)});`);
+T(`tl.fromTo("#fin .f1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.4 }, ${(TOTAL + 0.6).toFixed(3)}); tl.fromTo("#fin .f2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.4 }, ${t(END + 1.5)}); tl.fromTo("#fin .f3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2 }, ${t(END + 3)});`);
+el += `<div id="fade" class="clip" data-start="${(FT - 1.4).toFixed(3)}" data-duration="1.4" data-track-index="6" style="background:#000"></div>\n`;
+T(`tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "none" }, ${(FT - 1.4).toFixed(3)});`);
 // soft light leaks at each chapter
-[12, 28, 40, 48, 60, 70, 76, 94, 114].forEach((b, i) => { el += `<div id="lk${i}" class="clip leak" data-start="${(t(b) - 0.6).toFixed(3)}" data-duration="2.4" data-track-index="5"></div>\n`; T(`tl.fromTo("#lk${i}", { opacity: 0, x: -180 }, { opacity: 0.5, x: 0, duration: 0.9, ease: "sine.out" }, ${(t(b) - 0.6).toFixed(3)}); tl.to("#lk${i}", { opacity: 0, x: 180, duration: 1.3, ease: "sine.in" }, ${(t(b) + 0.3).toFixed(3)});`); });
+[6, 18, 27, 39].forEach((b, i) => { el += `<div id="lk${i}" class="clip leak" data-start="${(t(b) - 0.6).toFixed(3)}" data-duration="2.4" data-track-index="5"></div>\n`; T(`tl.fromTo("#lk${i}", { opacity: 0, x: -180 }, { opacity: 0.5, x: 0, duration: 0.9, ease: "sine.out" }, ${(t(b) - 0.6).toFixed(3)}); tl.to("#lk${i}", { opacity: 0, x: 180, duration: 1.3, ease: "sine.in" }, ${(t(b) + 0.3).toFixed(3)});`); });
 
 const css = `
 @font-face{font-family:"Emoji";src:url(assets/emoji.ttf)}
@@ -157,7 +140,7 @@ fs.writeFileSync(path.join(bd, "meta.json"), JSON.stringify({ id: "our-story", n
 log(`total ${FT}s @ ${BPM} BPM, ${shots.length} shots`);
 await hyperframes(["lint"], { cwd: bd });
 if (process.argv.includes("--skip-render")) process.exit(0);
-const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, "us-in-frames.mp4");
+const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, "us-in-frames-1min.mp4");
 fs.mkdirSync(out, { recursive: true });
 await render(bd, raw, { quality: "looks", fps: 30 });
 await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-f", "lavfi", "-t", String(FT), "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4]);
