@@ -73,3 +73,8 @@ projects/our-story/build/
 projects/our-story/out/
 projects/our-story/raw.mp4
 projects/our-story/render.log
+projects/tawakkul-rizq/build-*/
+projects/tawakkul-rizq/out/
+projects/tawakkul-rizq/raw-*.mp4
+projects/tawakkul-rizq/music/
+projects/tawakkul-rizq/sfx/
