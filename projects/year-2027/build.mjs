@@ -1,6 +1,7 @@
 // Personal video (no branding): "2026 → 2027". Opens on a black screen letter, then an epic, beat-cut 2026 montage
 // with the reflection as lines, a thank-you on black, and a finale where the photo-filled "2026" rolls its 6 away and a 7 lands.
-// Silent master on a beat grid (BPM env, default 84) so the song (Iqro, Rahim Loade) can be added in the app.
+// Silent master, timed to Iqro (Raim Laode) from 1:01: cuts land on measured beats (BT, seconds into the 1:01 section),
+// the thank-you sits in the song's breakdown and the 7 slams in on the drop at 53.59 s. Add the song in the app from 1:01.
 // Media in src/ (git-ignored, personal). Renders locally with HyperFrames.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,24 +12,26 @@ import { ROOT, run, escapeHtml as h, log } from "../../lib/util.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BPM = +(process.env.BPM || 84), OFF = +(process.env.OFFSET || 0), W = 1080, H = 1920, B = 60 / BPM;
-const t = (b) => +(OFF + b * B).toFixed(3);
+const BT = [0.07,0.534,0.975,1.416,1.881,2.368,2.833,3.274,3.692,4.203,4.667,5.132,5.596,6.06,6.525,6.989,7.43,7.918,8.359,8.847,9.311,9.799,10.217,10.704,11.146,11.61,12.051,12.516,12.98,13.444,13.909,14.35,14.814,15.302,15.766,16.231,16.672,17.136,17.601,18.042,18.53,18.994,19.435,19.9,20.364,20.828,21.293,21.757,22.221,22.663,23.127,23.591,24.056,24.52,24.985,25.449,25.913,26.378,26.819,27.283,27.748,28.212,28.677,29.118,29.605,30.07,30.511,30.999,31.44,31.904,32.369,32.81,33.274,33.739,34.203,34.667,35.132,35.596,36.061,36.548,36.989,37.431,37.895,38.383,38.847,39.311,39.776,40.24,40.705,41.169,41.61,42.075,42.539,42.98,43.445,43.909,44.397,44.861,45.302,45.767,46.208,46.695,47.16,47.624,48.065,48.53,48.971,49.459,49.923,50.387,50.828,51.293,51.757,52.222,52.663,53.127,53.592,54.079,54.52,54.985,55.449,55.89,56.355,56.842,57.284,57.748,58.212,58.7,59.141];
+const t = (i) => i === 0 ? 0 : i < BT.length ? BT[i] : +(BT[BT.length - 1] + (i - BT.length + 1) * 0.4644).toFixed(3);
+const DROP = 53.592;
 const C = { ink: "#f6f1e8", gold: "#e8c27a", mut: "#b9b2a6" };
 const js = []; const T = (x) => js.push(x);
 let el = "";
-const TOTAL = t(84);
+const TOTAL = 60;
 
 // ---------- montage: [beat, beats, src]
-const shots = [
-  [15, 5, "climb"],
-  [20, 4, "i12"], [24, 3, "i25"],
-  [27, 5, "i15"],
-  [32, 3, "i32"], [35, 3, "i49"],
-  [38, 4, "i18"], [42, 3, "i28"], [45, 3, "i30"],
-  [48, 4, "i47"], [52, 4, "i46"],
+const shots = [ // [beat index, beats, photo]; every cut on a bar line
+  [29, 8, "climb"],
+  [37, 4, "i12"], [41, 4, "i25"],
+  [45, 8, "i15"],
+  [53, 4, "i32"], [57, 4, "i49"],
+  [61, 4, "i18"], [65, 4, "i28"], [69, 4, "i30"],
+  [73, 4, "i47"], [77, 8, "i46"],
 ];
 const size = (f) => execFileSync("python3", ["-c", `from PIL import Image;im=Image.open('${f}');print(im.size[0],im.size[1])`]).toString().trim().split(" ").map(Number);
 shots.forEach(([b, len, src], i) => {
-  const id = `s${i}`, start = t(b), dur = +(len * B).toFixed(3), clip = !src.startsWith("i");
+  const id = `s${i}`, start = t(b), dur = +(t(b + len) - t(b)).toFixed(3), clip = !src.startsWith("i");
   if (clip) {
     el += `<div id="${id}" class="clip shot" data-start="${start}" data-duration="${dur}" data-track-index="${i % 2}"><div class="vig"></div></div>\n<video id="${id}v" class="cov vid" src="assets/${src}.mp4" muted playsinline data-start="${start}" data-duration="${dur}" data-media-start="0" data-track-index="${10 + i}"></video>\n`;
     T(`tl.fromTo("#${id}v", { scale: 1.14 }, { scale: 1.02, duration: ${dur}, ease: "power2.out" }, ${start});`);
@@ -40,33 +43,33 @@ shots.forEach(([b, len, src], i) => {
   }
 });
 // white flash hits at the big beats
-[15, 32, 38].forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === 15 ? 0.7 : 0.4} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
+[29, 53, 61].forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === 29 ? 0.7 : 0.4} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
 
 // ---------- words
 const rich = (s) => { let on = false; return s.split(" ").map((w) => { let x = w; if (x.startsWith("*")) { on = true; x = x.slice(1); } let close = false; if (x.includes("*")) { close = true; x = x.replace("*", ""); } const o = `<span class="m"><span class="wi${on ? " e" : ""}">${h(x)}</span></span>`; if (close) on = false; return o; }).join(" "); };
 const addText = (b, len, s, cls, stagger = 0.06) => {
   const id = `w${js.length}`;
-  el += `<div id="${id}" class="clip ${cls}" data-start="${t(b)}" data-duration="${+(len * B).toFixed(3)}" data-track-index="3"><p>${rich(s)}</p></div>\n`;
+  el += `<div id="${id}" class="clip ${cls}" data-start="${t(b)}" data-duration="${+(t(b + len) - t(b)).toFixed(3)}" data-track-index="3"><p>${rich(s)}</p></div>\n`;
   T(`tl.fromTo("#${id} .wi", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: ${stagger}, ease: "power3.out" }, ${+(t(b) + 0.2).toFixed(3)});`);
   T(`tl.to("#${id} p", { opacity: 0, y: -10, duration: 0.4 }, ${+(t(b + len) - 0.45).toFixed(3)});`);
 };
 // black screen letter
-addText(0, 5, "*2026* taught me that success and ambition come with their own *sacrifices.*", "card", 0.07);
-addText(5, 10, "Some things require us to let go, accept, and have *redha,* trusting that His plans are always better than mine, and that He knows what is *best* for me.", "card", 0.05);
+addText(0, 12, "*2026* taught me that success and ambition come with their own *sacrifices.*", "card", 0.07);
+addText(12, 17, "Some things require us to let go, accept, and have *redha,* trusting that His plans are always better than mine, and that He knows what is *best* for me.", "card", 0.05);
 // over the montage
-addText(15, 5, "I *fought,* I *conquered,* and I *persevered.*", "line");
-addText(20, 7, "I gave my all, faced challenges, and learned lessons I never *expected.*", "line");
-addText(27, 5, "Not everything went according to *my* plans,", "line");
-addText(32, 6, "but perhaps everything happened according to *His.*", "line");
-addText(38, 10, "As this year comes to an end, I choose to embrace every *victory,* every *setback,* and every *unanswered* *prayer* with gratitude.", "line", 0.045);
-addText(48, 8, "Because sometimes, what we lose is simply making room for what is *meant* *for* *us.*", "line", 0.05);
+addText(29, 8, "I *fought,* I *conquered,* and I *persevered.*", "line");
+addText(37, 8, "I gave my all, faced challenges, and learned lessons I never *expected.*", "line");
+addText(45, 8, "Not everything went according to *my* plans,", "line");
+addText(53, 8, "but perhaps everything happened according to *His.*", "line");
+addText(61, 12, "As this year comes to an end, I choose to embrace every *victory,* every *setback,* and every *unanswered* *prayer* with gratitude.", "line", 0.045);
+addText(73, 12, "Because sometimes, what we lose is simply making room for what is *meant* *for* *us.*", "line", 0.05);
 // thank you on black
-el += `<div id="blk" class="clip" data-start="${t(56)}" data-duration="${(t(84) - t(56)).toFixed(3)}" data-track-index="2" style="background:#000"></div>\n`;
-addText(56, 9, "Thank You, Allah, for every blessing, every test, every strength You gave me, and every plan that was *different* *from* *mine.*", "card", 0.05);
-addText(65, 4, "*Alhamdulillah* for everything.", "card big", 0.12);
+el += `<div id="blk" class="clip" data-start="${t(85)}" data-duration="${(TOTAL - t(85)).toFixed(3)}" data-track-index="2" style="background:#000"></div>\n`;
+addText(85, 16, "Thank You, Allah, for every blessing, every test, every strength You gave me, and every plan that was *different* *from* *mine.*", "card", 0.05);
+addText(101, 8, "*Alhamdulillah* for everything.", "card big", 0.12);
 
 // ---------- finale 2026 → 2027 (beats 69–84)
-const F0 = t(69), ROLL = t(75);
+const F0 = t(109), ROLL = 52.7;
 const fill = (k) => `background-image:url(assets/collage${k}.jpg)`;
 el += `<div id="fin" class="clip" data-start="${F0}" data-duration="${(TOTAL - F0).toFixed(3)}" data-track-index="4">
   <div class="yr" id="yr">
@@ -76,15 +79,15 @@ el += `<div id="fin" class="clip" data-start="${F0}" data-duration="${(TOTAL - F
   <div class="cap" id="cap">To a better <em>2027.</em></div>
 </div>\n`;
 T(`tl.fromTo("#yr .dg, #six6", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.12, ease: "power4.out" }, ${(F0 + 0.2).toFixed(3)});`);
-T(`tl.fromTo("#yr .f1", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(71)}); tl.fromTo("#yr .f2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(73)});`);
+T(`tl.fromTo("#yr .f1", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(112)}); tl.fromTo("#yr .f2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(114)});`);
 T(`tl.fromTo("#yr", { scale: 1.06 }, { scale: 1, duration: ${(ROLL - F0).toFixed(2)}, ease: "sine.out" }, ${F0});`);
 // the roll: 6 lifts away and greys, 7 slams up into place
-T(`tl.to("#six6", { y: -300, x: 20, duration: 1.1, ease: "power3.inOut" }, ${ROLL}); tl.to("#six6 .f", { opacity: 0, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)}); tl.fromTo("#six6 .grey", { opacity: 0 }, { opacity: 1, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)});`);
-T(`tl.fromTo("#sev7", { y: 520, opacity: 0 }, { y: 70, opacity: 1, duration: 1.0, ease: "power4.out" }, ${(ROLL + 0.25).toFixed(3)});`);
-T(`tl.fromTo("#fflash", { opacity: 0.8 }, { opacity: 0, duration: 0.6 }, ${(ROLL + 1.05).toFixed(3)});`);
-T(`tl.fromTo("#sev7 .vt", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9 }, ${(ROLL + 1.6).toFixed(3)}); tl.fromTo("#cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.0, ease: "power3.out" }, ${(ROLL + 2.2).toFixed(3)});`);
+T(`tl.to("#six6", { y: -300, x: 20, duration: 0.85, ease: "power3.inOut" }, ${ROLL}); tl.to("#six6 .f", { opacity: 0, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)}); tl.fromTo("#six6 .grey", { opacity: 0 }, { opacity: 1, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)});`);
+T(`tl.fromTo("#sev7", { y: 520, opacity: 0 }, { y: 70, opacity: 1, duration: 0.55, ease: "power3.in" }, ${(DROP - 0.55).toFixed(3)});`);
+T(`tl.fromTo("#fflash", { opacity: 0.8 }, { opacity: 0, duration: 0.6 }, ${DROP});`);
+T(`tl.fromTo("#sev7 .vt", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9 }, ${t(119)}); tl.fromTo("#cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.0, ease: "power3.out" }, ${t(121)});`);
 T(`tl.to("#fin", { opacity: 0, duration: 0.8 }, ${(TOTAL - 0.8).toFixed(3)});`);
-el += `<div id="fflash" class="clip flash" data-start="${(ROLL + 1.0).toFixed(3)}" data-duration="0.8" data-track-index="7"></div>\n`;
+el += `<div id="fflash" class="clip flash" data-start="${(DROP - 0.05).toFixed(3)}" data-duration="0.8" data-track-index="7"></div>\n`;
 
 const css = `
 @font-face{font-family:"Anton";src:url(assets/anton.woff2) format("woff2")}
@@ -148,10 +151,10 @@ for (const f of fs.readdirSync(path.join(here, "src/photos"))) cp(path.join(here
 for (const f of fs.readdirSync(path.join(here, "src/clips"))) cp(path.join(here, "src/clips", f), f);
 fs.writeFileSync(path.join(bd, "hyperframes.json"), JSON.stringify({ paths: { blocks: "compositions", components: "compositions/components", assets: "assets" }, media: { autoProxy: true } }, null, 2));
 fs.writeFileSync(path.join(bd, "meta.json"), JSON.stringify({ id: "year-2027", name: "2026 to 2027" }, null, 2));
-log(`total ${TOTAL}s @ ${BPM} BPM, ${shots.length} shots`);
+log(`total ${TOTAL}s synced to Iqro 1:01, ${shots.length} shots`);
 await hyperframes(["lint"], { cwd: bd });
 if (process.argv.includes("--skip-render")) process.exit(0);
-const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, `2026-to-2027-${BPM}bpm.mp4`);
+const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, `2026-to-2027-iqro.mp4`);
 fs.mkdirSync(out, { recursive: true });
 await render(bd, raw, { quality: "looks", fps: 30 });
 await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-f", "lavfi", "-t", String(TOTAL), "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4]);
