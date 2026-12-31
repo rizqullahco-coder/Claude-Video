@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { hyperframes, render } from "../../lib/hyperframes.mjs";
 import { ROOT, run, escapeHtml as h, log } from "../../lib/util.mjs";
+import { transitionScene } from "./transition-scene.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BPM = +(process.env.BPM || 84), OFF = +(process.env.OFFSET || 0), W = 1080, H = 1920, B = 60 / BPM;
@@ -68,26 +69,9 @@ el += `<div id="blk" class="clip" data-start="${t(85)}" data-duration="${(TOTAL 
 addText(85, 16, "Thank You, Allah, for every blessing, every test, every strength You gave me, and every plan that was *different* *from* *mine.*", "card", 0.05);
 addText(101, 8, "*Alhamdulillah* for everything.", "card big", 0.12);
 
-// ---------- finale 2026 → 2027 (beats 69–84)
-const F0 = t(109), ROLL = 52.7;
-const fill = (k) => `background-image:url(assets/collage${k}.jpg)`;
-el += `<div id="fin" class="clip" data-start="${F0}" data-duration="${(TOTAL - F0).toFixed(3)}" data-track-index="4">
-  <div class="yr" id="yr">
-    ${["2", "0", "2"].map((d, i) => `<span class="dg d${i}"><span class="f f0" style="${fill(0)}">${d}</span><span class="f f1" style="${fill(1)}">${d}</span><span class="f f2" style="${fill(2)}">${d}</span></span>`).join("")}
-    <span class="slot"><span class="six" id="six6"><span class="f f0" style="${fill(0)}">6</span><span class="grey">6</span></span><span class="sev" id="sev7">7<span class="vt">BISMILLAH</span></span></span>
-  </div>
-  <div class="cap" id="cap">To a better <em>2027.</em></div>
-</div>\n`;
-T(`tl.fromTo("#yr .dg, #six6", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.12, ease: "power4.out" }, ${(F0 + 0.2).toFixed(3)});`);
-T(`tl.fromTo("#yr .f1", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(112)}); tl.fromTo("#yr .f2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, ${t(114)});`);
-T(`tl.fromTo("#yr", { scale: 1.06 }, { scale: 1, duration: ${(ROLL - F0).toFixed(2)}, ease: "sine.out" }, ${F0});`);
-// the roll: 6 lifts away and greys, 7 slams up into place
-T(`tl.to("#six6", { y: -300, x: 20, duration: 0.85, ease: "power3.inOut" }, ${ROLL}); tl.to("#six6 .f", { opacity: 0, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)}); tl.fromTo("#six6 .grey", { opacity: 0 }, { opacity: 1, duration: 0.6 }, ${(ROLL + 0.2).toFixed(3)});`);
-T(`tl.fromTo("#sev7", { y: 520, opacity: 0 }, { y: 70, opacity: 1, duration: 0.55, ease: "power3.in" }, ${(DROP - 0.55).toFixed(3)});`);
-T(`tl.fromTo("#fflash", { opacity: 0.8 }, { opacity: 0, duration: 0.6 }, ${DROP});`);
-T(`tl.fromTo("#sev7 .vt", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9 }, ${t(119)}); tl.fromTo("#cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.0, ease: "power3.out" }, ${t(121)});`);
-T(`tl.to("#fin", { opacity: 0, duration: 0.8 }, ${(TOTAL - 0.8).toFixed(3)});`);
-el += `<div id="fflash" class="clip flash" data-start="${(DROP - 0.05).toFixed(3)}" data-duration="0.8" data-track-index="7"></div>\n`;
+// ---------- finale 2026 → 2027: the shared transition scene; the 7 lands on the song's drop
+const TX = transitionScene({ F0: t(109), LIFT: 52.7, DROP, END: TOTAL });
+el += TX.html; js.push(...TX.js);
 
 const css = `
 @font-face{font-family:"Anton";src:url(assets/anton.woff2) format("woff2")}
@@ -126,7 +110,7 @@ video.cov{width:1080px;height:1920px}
 #root::after{content:"";position:absolute;inset:0;z-index:50;pointer-events:none;opacity:.1;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}`;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${W}, height=${H}"/>
-<script src="assets/gsap.min.js"></script><style>${css}</style></head><body>
+<script src="assets/gsap.min.js"></script><style>${css}${TX.css}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="${W}" data-height="${H}">
 ${el}</div>
 <script>
