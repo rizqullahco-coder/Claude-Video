@@ -19,12 +19,12 @@ const TOTAL = t(84);
 
 // ---------- montage: [beat, beats, src]
 const shots = [
-  [15, 3, "climb"], [18, 2, "i02"],
-  [20, 2, "i19"], [22, 1, "i07"], [23, 1, "i22"], [24, 1, "i09"], [25, 1, "i31"], [26, 1, "i24"],
-  [27, 2, "i39"], [29, 1, "i38"], [30, 1, "i04"], [31, 1, "i42"],
-  [32, 2, "i23"], [34, 2, "i49"], [36, 1, "i48"], [37, 1, "i33"],
-  [38, 1, "i18"], [39, 1, "i27"], [40, 1, "i25"], [41, 1, "i41"], [42, 1, "i03"], [43, 1, "i14"], [44, 1, "i01"], [45, 1, "i20"], [46, 1, "i47"], [47, 1, "i46"],
-  [48, 1, "i21"], [49, 1, "i17"], [50, 1, "i36"], [51, 1, "i11"], [52, 1, "i12"], [53, 1, "i26"], [54, 2, "i10"],
+  [15, 5, "climb"],
+  [20, 4, "i12"], [24, 3, "i25"],
+  [27, 5, "i15"],
+  [32, 3, "i32"], [35, 3, "i49"],
+  [38, 4, "i18"], [42, 3, "i28"], [45, 3, "i30"],
+  [48, 4, "i47"], [52, 4, "i46"],
 ];
 const size = (f) => execFileSync("python3", ["-c", `from PIL import Image;im=Image.open('${f}');print(im.size[0],im.size[1])`]).toString().trim().split(" ").map(Number);
 shots.forEach(([b, len, src], i) => {
@@ -40,7 +40,7 @@ shots.forEach(([b, len, src], i) => {
   }
 });
 // white flash hits at the big beats
-[15, 20, 27, 32, 38, 48].forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === 15 || b === 38 ? 0.9 : 0.5} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
+[15, 32, 38].forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === 15 ? 0.7 : 0.4} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
 
 // ---------- words
 const rich = (s) => { let on = false; return s.split(" ").map((w) => { let x = w; if (x.startsWith("*")) { on = true; x = x.slice(1); } let close = false; if (x.includes("*")) { close = true; x = x.replace("*", ""); } const o = `<span class="m"><span class="wi${on ? " e" : ""}">${h(x)}</span></span>`; if (close) on = false; return o; }).join(" "); };
