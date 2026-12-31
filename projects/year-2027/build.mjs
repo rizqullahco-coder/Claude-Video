@@ -14,15 +14,19 @@ import { transitionScene } from "./transition-scene.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BPM = +(process.env.BPM || 84), OFF = +(process.env.OFFSET || 0), W = 1080, H = 1920, B = 60 / BPM;
 const BT = [0.07,0.534,0.975,1.416,1.881,2.368,2.833,3.274,3.692,4.203,4.667,5.132,5.596,6.06,6.525,6.989,7.43,7.918,8.359,8.847,9.311,9.799,10.217,10.704,11.146,11.61,12.051,12.516,12.98,13.444,13.909,14.35,14.814,15.302,15.766,16.231,16.672,17.136,17.601,18.042,18.53,18.994,19.435,19.9,20.364,20.828,21.293,21.757,22.221,22.663,23.127,23.591,24.056,24.52,24.985,25.449,25.913,26.378,26.819,27.283,27.748,28.212,28.677,29.118,29.605,30.07,30.511,30.999,31.44,31.904,32.369,32.81,33.274,33.739,34.203,34.667,35.132,35.596,36.061,36.548,36.989,37.431,37.895,38.383,38.847,39.311,39.776,40.24,40.705,41.169,41.61,42.075,42.539,42.98,43.445,43.909,44.397,44.861,45.302,45.767,46.208,46.695,47.16,47.624,48.065,48.53,48.971,49.459,49.923,50.387,50.828,51.293,51.757,52.222,52.663,53.127,53.592,54.079,54.52,54.985,55.449,55.89,56.355,56.842,57.284,57.748,58.212,58.7,59.141];
-const t = (i) => i === 0 ? 0 : i < BT.length ? BT[i] : +(BT[BT.length - 1] + (i - BT.length + 1) * 0.4644).toFixed(3);
-const DROP = 53.592;
+const SHORT = !!process.env.SHORT; // SHORT=1: 30 s silent cut, timings in seconds
+const tSong = (i) => i === 0 ? 0 : i < BT.length ? BT[i] : +(BT[BT.length - 1] + (i - BT.length + 1) * 0.4644).toFixed(3);
+const t = SHORT ? (x) => x : tSong;
+const DROP = SHORT ? 24.4 : 53.592;
 const C = { ink: "#f6f1e8", gold: "#e8c27a", mut: "#b9b2a6" };
 const js = []; const T = (x) => js.push(x);
 let el = "";
-const TOTAL = 60;
+const TOTAL = SHORT ? 30 : 60;
 
 // ---------- montage: [beat, beats, src]
-const shots = [ // [beat index, beats, photo]; every cut on a bar line
+const shots = SHORT ? [ // [seconds, length, photo]
+  [5, 3, "climb"], [8, 1.6, "i25"], [9.6, 1.6, "i18"], [11.2, 2.8, "i49"], [14, 1.6, "i47"], [15.6, 1.9, "i46"],
+] : [ // [beat index, beats, photo]; every cut on a bar line
   [29, 8, "climb"],
   [37, 4, "i12"], [41, 4, "i25"],
   [45, 8, "i15"],
@@ -44,7 +48,7 @@ shots.forEach(([b, len, src], i) => {
   }
 });
 // white flash hits at the big beats
-[29, 53, 61].forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === 29 ? 0.7 : 0.4} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
+(SHORT ? [5, 11.2] : [29, 53, 61]).forEach((b, i) => { el += `<div id="fl${i}" class="clip flash" data-start="${t(b)}" data-duration="0.5" data-track-index="6"></div>\n`; T(`tl.fromTo("#fl${i}", { opacity: ${b === (SHORT ? 5 : 29) ? 0.7 : 0.4} }, { opacity: 0, duration: 0.45, ease: "power2.out" }, ${t(b)});`); });
 
 // ---------- words
 const rich = (s) => { let on = false; return s.split(" ").map((w) => { let x = w; if (x.startsWith("*")) { on = true; x = x.slice(1); } let close = false; if (x.includes("*")) { close = true; x = x.replace("*", ""); } const o = `<span class="m"><span class="wi${on ? " e" : ""}">${h(x)}</span></span>`; if (close) on = false; return o; }).join(" "); };
@@ -54,6 +58,15 @@ const addText = (b, len, s, cls, stagger = 0.06) => {
   T(`tl.fromTo("#${id} .wi", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: ${stagger}, ease: "power3.out" }, ${+(t(b) + 0.2).toFixed(3)});`);
   T(`tl.to("#${id} p", { opacity: 0, y: -10, duration: 0.4 }, ${+(t(b + len) - 0.45).toFixed(3)});`);
 };
+if (SHORT) {
+  addText(0, 5, "*2026* taught me that success and ambition come with their own *sacrifices.*", "card", 0.07);
+  addText(5, 3, "I *fought,* I *conquered,* and I *persevered.*", "line");
+  addText(8, 3.2, "Not everything went according to *my* plans,", "line");
+  addText(11.2, 2.8, "but perhaps everything happened according to *His.*", "line");
+  addText(14, 3.5, "Sometimes what we lose is making room for what is *meant* *for* *us.*", "line", 0.05);
+  el += `<div id="blk" class="clip" data-start="17.5" data-duration="${TOTAL - 17.5}" data-track-index="2" style="background:#000"></div>\n`;
+  addText(17.5, 3.4, "*Alhamdulillah* for everything.", "card big", 0.12);
+} else {
 // black screen letter
 addText(0, 12, "*2026* taught me that success and ambition come with their own *sacrifices.*", "card", 0.07);
 addText(12, 17, "Some things require us to let go, accept, and have *redha,* trusting that His plans are always better than mine, and that He knows what is *best* for me.", "card", 0.05);
@@ -69,8 +82,10 @@ el += `<div id="blk" class="clip" data-start="${t(85)}" data-duration="${(TOTAL 
 addText(85, 16, "Thank You, Allah, for every blessing, every test, every strength You gave me, and every plan that was *different* *from* *mine.*", "card", 0.05);
 addText(101, 8, "*Alhamdulillah* for everything.", "card big", 0.12);
 
+}
+
 // ---------- finale 2026 → 2027: the shared transition scene; the 7 lands on the song's drop
-const TX = transitionScene({ F0: t(109), LIFT: 52.7, DROP, END: TOTAL });
+const TX = transitionScene({ F0: SHORT ? 20.9 : t(109), LIFT: SHORT ? DROP - 0.89 : 52.7, DROP, END: TOTAL });
 el += TX.html; js.push(...TX.js);
 
 const css = `
@@ -135,10 +150,10 @@ for (const f of fs.readdirSync(path.join(here, "src/photos"))) cp(path.join(here
 for (const f of fs.readdirSync(path.join(here, "src/clips"))) cp(path.join(here, "src/clips", f), f);
 fs.writeFileSync(path.join(bd, "hyperframes.json"), JSON.stringify({ paths: { blocks: "compositions", components: "compositions/components", assets: "assets" }, media: { autoProxy: true } }, null, 2));
 fs.writeFileSync(path.join(bd, "meta.json"), JSON.stringify({ id: "year-2027", name: "2026 to 2027" }, null, 2));
-log(`total ${TOTAL}s synced to Iqro 1:01, ${shots.length} shots`);
+log(`total ${TOTAL}s ${SHORT ? "short cut" : "synced to Iqro 1:01"}, ${shots.length} shots`);
 await hyperframes(["lint"], { cwd: bd });
 if (process.argv.includes("--skip-render")) process.exit(0);
-const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, `2026-to-2027-iqro.mp4`);
+const raw = path.join(here, "raw.mp4"), out = path.join(here, "out"), mp4 = path.join(out, SHORT ? `2026-to-2027-30s.mp4` : `2026-to-2027-iqro.mp4`);
 fs.mkdirSync(out, { recursive: true });
 await render(bd, raw, { quality: "looks", fps: 30 });
 await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-f", "lavfi", "-t", String(TOTAL), "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4]);
