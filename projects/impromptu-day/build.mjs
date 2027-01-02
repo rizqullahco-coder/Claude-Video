@@ -26,10 +26,15 @@ const shots = [
   [18.6, 2.8, "cakes", "dessert, round one", ""],
   [21.4, 2.8, "dq", "round two", ""],
   [24.2, 6.4, "trick", "the upside-down test.", "passed."],
-  [30.6, 3.2, "girls", "good company", ""],
+  [29.6, 3.2, "girls", "good company", ""],
   [33.8, 4.2, "cat", "and someone got sleepy", ""],
 ];
-const END0 = 38.0, TOTAL = 42.5, TRICK = 24.2;
+// Snap every cut onto the song's beats (Rindu Muhammadku from 0:14, ~104 BPM; beat times measured with librosa).
+const BT = [0.604,1.161,1.741,2.299,2.879,3.460,4.017,4.598,5.155,5.735,6.316,6.873,7.454,8.011,8.591,9.172,9.729,10.310,10.890,11.447,12.005,12.585,13.166,13.723,14.303,14.884,15.441,16.022,16.602,17.160,17.740,18.297,18.878,19.435,20.016,20.596,21.153,21.734,22.314,22.872,23.452,24.033,24.590,25.170,25.728,26.308,26.889,27.446,28.026,28.584,29.164,29.745,30.302,30.883,31.440,32.020,32.601,33.158,33.739,34.296,34.876,35.434,36.014,36.595,37.152,37.732,38.313,38.870,39.451,40.031,40.588,41.169,41.726,42.307,42.887,43.445,44.002,44.582,45.163,45.743,46.301,46.881,47.438,48.019,48.599];
+const snap = (x) => x === 0 ? 0 : BT.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
+const starts = [...shots.map((r) => snap(r[0])), snap(38.0)];
+shots.forEach((r, i) => { r[0] = starts[i]; r[1] = +(starts[i + 1] - starts[i]).toFixed(3); });
+const END0 = starts[starts.length - 1], TOTAL = +(END0 + 4.5).toFixed(3), TRICK = shots.find((r) => r[2] === "trick")[0];
 
 shots.forEach(([s, d, src, cap, sub], i) => {
   const id = `s${i}`, a = i ? s - X : 0, dur = d + (i ? X : 0) + (i < shots.length - 1 ? 0 : 0.6);
@@ -108,7 +113,7 @@ if (process.argv.includes("--skip-render")) process.exit(0);
 
 const out = path.join(here, "out"), raw = path.join(here, "raw.mp4"); fs.mkdirSync(out, { recursive: true });
 await render(bd, raw, { quality: "looks", fps: 30 });
-const song = path.join(here, "music", "song.mp3"), hasSong = fs.existsSync(song), SS = +(process.env.SONG_START || 0);
+const song = path.join(here, "music", "song.mp3"), hasSong = fs.existsSync(song), SS = +(process.env.SONG_START || 14);
 const mp4 = path.join(out, hasSong ? "impromptu-with-song.mp4" : "impromptu-silent.mp4");
 const ms = Math.round(TRICK * 1000);
 const inputs = ["-i", raw, "-i", path.join(S, "trick.mp4"), ...(hasSong ? ["-ss", String(SS), "-t", String(TOTAL), "-i", song] : ["-f", "lavfi", "-t", String(TOTAL), "-i", "anullsrc=r=48000:cl=stereo"])];
