@@ -104,3 +104,8 @@ projects/impromptu-day/out/
 projects/impromptu-day/music/
 projects/impromptu-day/raw.mp4
 projects/impromptu-day/render.log
+projects/hello-anim/src/
+projects/hello-anim/build/
+projects/hello-anim/out/
+projects/hello-anim/raw.mp4
+projects/hello-anim/render.log
